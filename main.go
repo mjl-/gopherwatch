@@ -219,7 +219,10 @@ func main() {
 				MetaTTL:     300,
 			},
 		}
-		config.DNS.ECDSA.PrivateKey, config.DNS.ECDSA.PublicKey = xecdsaGen()
+		privkey := xecdsaGen()
+		privbuf, err := privkey.Bytes()
+		xfatalf(err, "get ecdsa p256 dns private key bytes")
+		config.DNS.ECDSA.PrivateKey = privbuf
 
 		mox := len(args) == 1 && args[0] == "-mox"
 		if mox {

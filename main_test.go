@@ -386,8 +386,11 @@ func TestMain(t *testing.M) {
 			MetaTTL:     300,
 		},
 	}
-	config.DNS.ECDSA.PrivateKey, config.DNS.ECDSA.PublicKey = xecdsaGen()
-	err := parseDNSConfig(config.DNS)
+	privkey := xecdsaGen()
+	privbuf, err := privkey.Bytes()
+	xfatalf(err, "get ecdsa p256 dns private key bytes")
+	config.DNS.ECDSA.PrivateKey = privbuf
+	err = parseDNSConfig(config.DNS)
 	xfatalf(err, "parse dns config")
 
 	servePrep(dbpath)

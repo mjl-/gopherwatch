@@ -11,7 +11,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"io"
-	"log"
 	"log/slog"
 	"maps"
 	"math/big"
@@ -65,8 +64,8 @@ type DNS struct {
 
 // ECDSAKey is the configuration of a DNSSEC ECDSA P256 key.
 type ECDSAKey struct {
-	PrivateKey []byte
-	PublicKey  []byte
+	PrivateKey []byte `sconf-doc:"Bytes of the ECDSA private key."`
+	PublicKey  []byte `sconf:"optional" sconf-doc:"Deprecated: Originally the public key bytes corresponding to the private key. The public key is now derived from the private key."`
 }
 
 var (
@@ -143,20 +142,24 @@ func xfatalf(err error, format string, args ...any) {
 	}
 }
 
-func xecdsaGen() (private, public []byte) {
+func xecdsaGen() *ecdsa.PrivateKey {
 	nprivkey, err := ecdsa.GenerateKey(elliptic.P256(), cryptorand.Reader)
 	xfatalf(err, "generate ecdsa p256 key")
-
-	npubkey := append([]byte{}, keybuf(nprivkey.PublicKey.X)...)
-	npubkey = append(npubkey, keybuf(nprivkey.PublicKey.Y)...)
-	return keybuf(nprivkey.D), npubkey
+	return nprivkey
 }
 
 // gendnskey is a subcommand to generate a new ecdsa dnskey.
 func gendnskey() {
-	nprivkey, npubkey := xecdsaGen()
-	fmt.Printf("private key: %s\n", base64.StdEncoding.EncodeToString(nprivkey))
-	fmt.Printf("public key: %s\n", base64.StdEncoding.EncodeToString(npubkey))
+	nprivkey := xecdsaGen()
+	nprivbuf, err := nprivkey.Bytes()
+	xfatalf(err, "ecdsa p256 private key bytes")
+	npubbuf, err := nprivkey.PublicKey.Bytes()
+	xfatalf(err, "ecdsa p256 public key bytes")
+	if len(npubbuf) != 1+64 {
+		logFatalx("invalid ecdsa public key size", fmt.Errorf("got %d bytes, expect 1+64", len(npubbuf)))
+	}
+	fmt.Printf("private key: %s\n", base64.StdEncoding.EncodeToString(nprivbuf))
+	fmt.Printf("public key: %s\n", base64.StdEncoding.EncodeToString(npubbuf))
 	fmt.Printf("\n")
 
 	dnskey := dns.DNSKEY{
@@ -164,22 +167,12 @@ func gendnskey() {
 		Flags:     dns.ZONE | dns.SEP,
 		Protocol:  3,
 		Algorithm: dns.ECDSAP256SHA256,
-		PublicKey: base64.StdEncoding.EncodeToString(npubkey),
+		PublicKey: base64.StdEncoding.EncodeToString(npubbuf[1:]), // dns.DNSKEY skips the leading byte with value 4 that indicates uncompressed form
 	}
 
 	fmt.Printf("%s\n", dnskey.String())
 	// DS key depends on correct owner name, no point printing it with example name.
 	fmt.Printf("DS record will be printed at startup\n")
-}
-
-func keybuf(v *big.Int) []byte {
-	var buf [32]byte
-	x := v.Bytes()
-	if len(x) > len(buf) {
-		log.Fatalf("value too large (%d > %d)", len(x), len(buf))
-	}
-	copy(buf[len(buf)-len(x):], x)
-	return buf[:]
 }
 
 func parseDNSConfig(conf *DNS) error {
@@ -227,29 +220,24 @@ func parseDNSConfig(conf *DNS) error {
 		return fmt.Errorf("config soamailbox %q must have trailing dot", conf.SOAMailbox)
 	}
 
-	if len(conf.ECDSA.PrivateKey) != 32 {
-		return fmt.Errorf("private key must be 32 bytes, is %d", len(conf.ECDSA.PrivateKey))
+	var err error
+	zonePrivKey, err = ecdsa.ParseRawPrivateKey(elliptic.P256(), conf.ECDSA.PrivateKey)
+	if err != nil {
+		return fmt.Errorf("parsing private key: %w", err)
 	}
-	if len(conf.ECDSA.PublicKey) != 64 {
-		return fmt.Errorf("public key must be 64 bytes, is %d", len(conf.ECDSA.PublicKey))
+	zonePubBuf, err := zonePrivKey.PublicKey.Bytes()
+	if err == nil && len(zonePubBuf) != 1+64 {
+		err = fmt.Errorf("got %d bytes, expect 1+64", len(zonePubBuf))
 	}
-	zonePrivKey = &ecdsa.PrivateKey{
-		PublicKey: ecdsa.PublicKey{
-			Curve: elliptic.P256(),
-			X:     &big.Int{},
-			Y:     &big.Int{},
-		},
-		D: &big.Int{},
+	if err != nil {
+		return fmt.Errorf("checking public key corresponding to private key: %w", err)
 	}
-	zonePrivKey.D.SetBytes(conf.ECDSA.PrivateKey)
-	zonePrivKey.PublicKey.X.SetBytes(conf.ECDSA.PublicKey[:32])
-	zonePrivKey.PublicKey.Y.SetBytes(conf.ECDSA.PublicKey[32:])
 	zoneDNSKEY = dns.DNSKEY{
 		Hdr:       dns.RR_Header{Name: conf.Domain, Rrtype: dns.TypeDNSKEY, Class: dns.ClassINET, Ttl: conf.MetaTTL},
 		Flags:     dns.ZONE | dns.SEP,
 		Protocol:  3,
 		Algorithm: dns.ECDSAP256SHA256,
-		PublicKey: base64.StdEncoding.EncodeToString(conf.ECDSA.PublicKey),
+		PublicKey: base64.StdEncoding.EncodeToString(zonePubBuf[1:]),
 	}
 	zoneDS = *zoneDNSKEY.ToDS(dns.SHA256)
 	slog.Info("dnssec ds record", "ds", strings.ReplaceAll(zoneDS.String(), "\t", " "))

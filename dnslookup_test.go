@@ -38,7 +38,7 @@ func TestParseVersions(t *testing.T) {
 			t.Fatalf("got err %v, expected error: %v", err, expErr)
 		}
 		if !reflect.DeepEqual(versions, expVersions) {
-			t.Fatalf("got versions %q, expected %q", versions, expVersions)
+			t.Fatalf("got versions %v, expected %v", versions, expVersions)
 		}
 	}
 

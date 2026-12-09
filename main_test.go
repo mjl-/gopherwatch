@@ -205,7 +205,7 @@ func tresetTree(ctx context.Context) {
 	}
 
 	cops := ops{URL: config.SumDB.BaseURL}
-	tlogclient = NewClient(config.SumDB.VerifierKey, &cops)
+	tlogclient = NewClient(config.SumDB.VerifierKeys, &cops)
 
 	if err := tlogclient.init(); err != nil {
 		panic(fmt.Sprintf("tlogclient init: %v", err))
@@ -353,7 +353,7 @@ func TestMain(t *testing.M) {
 		EmailUpdateInterval:  0,
 		SumDB: SumDB{
 			// BaseURL is set below with a call to tresetTree.
-			VerifierKey:         testvkey,
+			VerifierKeys:        []string{testvkey},
 			QueryLatestInterval: time.Hour, // We manually forward the tlog during tests.
 		},
 		IndexBaseURL:  fakeindex.URL,

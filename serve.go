@@ -349,7 +349,7 @@ func servePrep(dbpath string) {
 	database = db
 
 	cops := ops{URL: config.SumDB.BaseURL}
-	tlogclient = NewClient(config.SumDB.VerifierKey, &cops)
+	tlogclient = NewClient(config.SumDB.VerifierKeys, &cops)
 	if err := tlogclient.init(); err != nil {
 		logFatalx("client init", err)
 	}

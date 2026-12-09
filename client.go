@@ -23,8 +23,8 @@ import (
 // The methods must be safe for concurrent use by multiple goroutines.
 type ClientOps interface {
 	// ReadRemote reads and returns the content served at the given path
-	// on the remote database server. The path begins with "/latest", "/lookup" or
-	// "/tile/", and there is no need to parse the path in any way.
+	// on the remote database server. The path begins with "/lookup" or "/tile/",
+	// and there is no need to parse the path in any way.
 	// It is the implementation's responsibility to turn that path into a full URL
 	// and make the HTTP request. ReadRemote should return an error for
 	// any non-200 HTTP response status.
@@ -56,8 +56,8 @@ var ErrSecurity = errors.New("security error: misbehaving server")
 // A Client is a client connection to a checksum database.
 // All the methods are safe for simultaneous use by multiple goroutines.
 type Client struct {
-	verifierKey string
-	ops         ClientOps // access to operations in the external world
+	verifierKeys []string
+	ops          ClientOps // access to operations in the external world
 
 	didLookup uint32
 
@@ -80,10 +80,10 @@ type Client struct {
 }
 
 // NewClient returns a new [Client] using the given [ClientOps].
-func NewClient(verifierKey string, ops ClientOps) *Client {
+func NewClient(verifierKeys []string, ops ClientOps) *Client {
 	return &Client{
-		verifierKey: verifierKey,
-		ops:         ops,
+		verifierKeys: verifierKeys,
+		ops:          ops,
 	}
 }
 
@@ -108,15 +108,25 @@ func (c *Client) initWork() {
 	}
 	c.tileSaved = make(map[tlog.Tile]bool)
 
-	verifier, err := note.NewVerifier(strings.TrimSpace(c.verifierKey))
-	if err != nil {
-		c.initErr = err
+	if len(c.verifierKeys) == 0 {
+		c.initErr = fmt.Errorf("at least one verifier key required")
 		return
 	}
-	c.verifiers = note.VerifierList(verifier)
-	c.name = verifier.Name()
+
+	var verifiers []note.Verifier
+	for _, vkey := range c.verifierKeys {
+		v, err := note.NewVerifier(strings.TrimSpace(vkey))
+		if err != nil {
+			c.initErr = err
+			return
+		}
+		verifiers = append(verifiers, v)
+	}
+	c.verifiers = note.VerifierList(verifiers...)
+	c.name = verifiers[0].Name()
 
 	if c.latest.N == 0 {
+		var err error
 		c.latest.Hash, err = tlog.TreeHash(0, nil)
 		if err != nil {
 			c.initErr = err
@@ -242,7 +252,7 @@ func (c *Client) checkTrees(older tlog.Tree, olderNote []byte, newer tlog.Tree, 
 	// on the continued availability of the misbehaving server.
 	// Preparing this data only reuses the tiled hashes needed for
 	// tlog.TreeHash(older.N, thr) above, so assuming thr is caching tiles,
-	// there are no new access to the server here, and these operations cannot fail.
+	// there are no new accesses to the server here, and these operations cannot fail.
 	fmt.Fprintf(&buf, "proof of misbehavior:\n\t%v", h)
 	if p, err := tlog.ProveTree(newer.N, older.N, thr); err != nil {
 		fmt.Fprintf(&buf, "\tinternal error: %v\n", err)
@@ -315,7 +325,7 @@ func (c *Client) readTile(tile tlog.Tile) ([]byte, error) {
 		err  error
 	}
 
-	result := c.tileCache.Do(tile, func() interface{} {
+	result := c.tileCache.Do(tile, func() any {
 		// Try the requested tile in on-disk cache.
 		data, err := c.ops.ReadCache(c.tileCacheKey(tile))
 		if err == nil {

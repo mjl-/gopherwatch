@@ -4,7 +4,7 @@ build: build0 index.js
 build0:
 	CGO_ENABLED=0 go build
 	CGO_ENABLED=0 go vet
-	CGO_ENABLED=0 go run vendor/github.com/mjl-/sherpadoc/cmd/sherpadoc/*.go -adjust-function-names none API >api.json
+	CGO_ENABLED=0 go tool sherpadoc -adjust-function-names none API >api.json
 	./gents.sh api.json api.ts
 
 race: build0

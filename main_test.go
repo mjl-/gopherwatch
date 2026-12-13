@@ -21,12 +21,13 @@ import (
 	"golang.org/x/mod/sumdb"
 	"golang.org/x/mod/sumdb/dirhash"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
+	"xmjl.nl/sherpa"
+
 	"github.com/mjl-/mox/dns"
 	"github.com/mjl-/mox/smtp"
 	"github.com/mjl-/mox/webapi"
 	"github.com/mjl-/mox/webhook"
-	"github.com/mjl-/sherpa"
 )
 
 // todo: test rate limits, imap/submission, more backing off, webhook delivery failure handling and HookCancel/HookKick api calls.

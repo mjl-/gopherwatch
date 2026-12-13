@@ -14,10 +14,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
+	"xmjl.nl/sconf"
+
 	"github.com/mjl-/mox/dns"
 	"github.com/mjl-/mox/smtp"
-	"github.com/mjl-/sconf"
 )
 
 var config Config

@@ -16,9 +16,6 @@ github.com/mjl-/adns
 github.com/mjl-/adns/internal/bytealg
 github.com/mjl-/adns/internal/itoa
 github.com/mjl-/adns/internal/singleflight
-# github.com/mjl-/bstore v0.0.11
-## explicit; go 1.23.0
-github.com/mjl-/bstore
 # github.com/mjl-/mox v0.0.12-0.20240628083946-367e968199bb
 ## explicit; go 1.21
 github.com/mjl-/mox/dane
@@ -38,26 +35,6 @@ github.com/mjl-/mox/stub
 github.com/mjl-/mox/tlsrpt
 github.com/mjl-/mox/webapi
 github.com/mjl-/mox/webhook
-# github.com/mjl-/sconf v0.0.8
-## explicit; go 1.12
-github.com/mjl-/sconf
-# github.com/mjl-/sherpa v0.6.7
-## explicit; go 1.12
-github.com/mjl-/sherpa
-# github.com/mjl-/sherpadoc v0.0.16
-## explicit; go 1.16
-github.com/mjl-/sherpadoc
-github.com/mjl-/sherpadoc/cmd/sherpadoc
-# github.com/mjl-/sherpaprom v0.0.2
-## explicit; go 1.12
-github.com/mjl-/sherpaprom
-# github.com/mjl-/sherpats v0.0.6
-## explicit; go 1.12
-github.com/mjl-/sherpats
-github.com/mjl-/sherpats/cmd/sherpats
-# github.com/mjl-/xfmt v0.0.2
-## explicit; go 1.12
-github.com/mjl-/xfmt
 # github.com/prometheus/client_golang v1.18.0
 ## explicit; go 1.19
 github.com/prometheus/client_golang/prometheus
@@ -184,3 +161,26 @@ google.golang.org/protobuf/reflect/protoregistry
 google.golang.org/protobuf/runtime/protoiface
 google.golang.org/protobuf/runtime/protoimpl
 google.golang.org/protobuf/types/known/timestamppb
+# xmjl.nl/bstore v0.0.12
+## explicit; go 1.26.0
+xmjl.nl/bstore
+# xmjl.nl/sconf v0.0.9
+## explicit; go 1.12
+xmjl.nl/sconf
+# xmjl.nl/sherpa v0.7.0
+## explicit; go 1.21
+xmjl.nl/sherpa
+# xmjl.nl/sherpadoc v0.0.19
+## explicit; go 1.16
+xmjl.nl/sherpadoc
+xmjl.nl/sherpadoc/cmd/sherpadoc
+# xmjl.nl/sherpaprom v0.0.3
+## explicit; go 1.12
+xmjl.nl/sherpaprom
+# xmjl.nl/sherpats v0.0.7
+## explicit; go 1.12
+xmjl.nl/sherpats
+xmjl.nl/sherpats/cmd/sherpats
+# xmjl.nl/xfmt v0.0.3
+## explicit; go 1.12
+xmjl.nl/xfmt

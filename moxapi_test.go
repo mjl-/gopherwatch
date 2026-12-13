@@ -7,7 +7,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
+
 	"github.com/mjl-/mox/webhook"
 )
 

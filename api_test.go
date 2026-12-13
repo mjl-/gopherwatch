@@ -14,8 +14,8 @@ import (
 
 	"golang.org/x/mod/module"
 
-	"github.com/mjl-/bstore"
 	"github.com/mjl-/mox/webhook"
+	"xmjl.nl/bstore"
 )
 
 type httpResponse struct {

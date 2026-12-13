@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
 )
 
 var hookactivity = make(chan struct{})

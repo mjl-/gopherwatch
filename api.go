@@ -27,10 +27,11 @@ import (
 	"golang.org/x/mod/modfile"
 	"golang.org/x/mod/module"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
+	"xmjl.nl/sherpa"
+
 	"github.com/mjl-/mox/ratelimit"
 	"github.com/mjl-/mox/smtp"
-	"github.com/mjl-/sherpa"
 )
 
 func makeLimiter(wl ...ratelimit.WindowLimit) *ratelimit.Limiter {

@@ -27,7 +27,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/prometheus/client_golang/prometheus/promauto"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
 )
 
 const tcpReadTimeout = 5 * time.Second // For TCP/TLS DNS connections.

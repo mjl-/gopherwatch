@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mjl-/bstore"
+	"xmjl.nl/bstore"
 
 	"github.com/mjl-/mox/smtp"
 	"github.com/mjl-/mox/webapi"

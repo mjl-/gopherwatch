@@ -1,4 +1,4 @@
-module github.com/mjl-/gopherwatch
+module code.gopherwatch.org/gopherwatch
 
 go 1.26.0
 
